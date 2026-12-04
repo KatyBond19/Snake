@@ -4,11 +4,14 @@ import { Link } from 'react-router-dom'
 
 export function NotFoundPage(): ReactElement {
   return (
-    <div style={{ padding: 24 }}>
-      <h1>404 — страница не найдена</h1>
-      <Link to="/">
-        <Button>На главную</Button>
-      </Link>
-    </div>
+    <main className="page-shell home-page">
+      <section className="home-card not-found-card">
+        <div className="eyebrow">ОШИБКА 404</div>
+        <h1>404 — страница не найдена</h1>
+        <Link className="primary-link" to="/">
+          <Button>На главную</Button>
+        </Link>
+      </section>
+    </main>
   )
 }

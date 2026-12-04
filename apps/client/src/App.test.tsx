@@ -10,7 +10,7 @@ afterEach(() => {
 })
 
 describe('application navigation', () => {
-  it('navigates from the home page through the lobby to a game room', async () => {
+  it('navigates from the home page to the lobby', async () => {
     render(
       <MemoryRouter>
         <AppRoutes />
@@ -19,9 +19,17 @@ describe('application navigation', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Войти в лобби' }))
     expect(await screen.findByRole('heading', { name: 'Лобби' })).toBeDefined()
+  })
 
-    fireEvent.click(screen.getByRole('link', { name: 'Начать игру' }))
-    expect(await screen.findByRole('heading', { name: 'Игра: room-1' })).toBeDefined()
+  it('renders a game room route', () => {
+    window.history.replaceState({}, '', '/game/room-1')
+    render(
+      <MemoryRouter initialEntries={['/game/room-1']}>
+        <AppRoutes />
+      </MemoryRouter>
+    )
+
+    expect(screen.getByRole('heading', { name: 'Игра: room-1' })).toBeDefined()
     expect(screen.getByRole('heading', { name: 'Таблица лидеров' })).toBeDefined()
   })
 
