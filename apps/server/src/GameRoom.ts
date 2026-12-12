@@ -215,7 +215,8 @@ export class GameRoom {
       this.game.food = this.spawnFood(this.game.snakes)
     }
 
-    if (this.aliveSnakeCount() <= 1) {
+    const aliveSnakeCount = this.aliveSnakeCount()
+    if (aliveSnakeCount === 0 || (this.players.size > 1 && aliveSnakeCount === 1)) {
       this.finishGame()
     }
 

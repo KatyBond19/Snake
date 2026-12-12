@@ -131,13 +131,13 @@ export function LobbyPage(): ReactElement {
 
           <div className="lobby-action">
             <Button
-              disabled={!room || room.players.length < 2}
+              disabled={!room || room.players.length < 1}
               onClick={() => void startGame()}
             >
               Начать игру
             </Button>
-            {room && room.players.length < 2 && (
-              <span>Нужно минимум 2 игрока</span>
+            {room && room.players.length < 1 && (
+              <span>Нужен минимум 1 игрок</span>
             )}
           </div>
         </div>

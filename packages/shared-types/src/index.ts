@@ -1,6 +1,6 @@
 export const BOARD_SIZE = 20
 export const MAX_PLAYERS_PER_ROOM = 8
-export const MIN_PLAYERS_TO_START = 2
+export const MIN_PLAYERS_TO_START = 1
 
 export type Direction = 'up' | 'down' | 'left' | 'right'
 export type RoomStatus = 'waiting' | 'playing' | 'finished'

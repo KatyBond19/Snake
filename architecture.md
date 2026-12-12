@@ -39,8 +39,10 @@ packages/shared-ui/
 ├── index.ts — публичный API библиотеки
 ├── Button.tsx — кнопка с вариантами primary/secondary
 ├── ScoreBoard.tsx — таблица лидеров
+├── GameBoard.tsx — SVG-поле и компонент Snake
 ├── Button.test.tsx
-└── ScoreBoard.test.tsx
+├── ScoreBoard.test.tsx
+└── GameBoard.test.tsx
 
 ### packages/shared-types — общий контракт клиента и сервера (TypeScript)
 
@@ -60,6 +62,10 @@ packages/shared-types/
 Клиент и сервер импортируют этот пакет по имени. Сообщения клиента:
 `room:join`, `room:leave`, `game:start`, `game:turn`. Сообщения сервера:
 `room:joined`, `room:state`, `game:state`, `error`.
+
+Клиент держит одно WebSocket-соединение на вкладку. Повторные запросы на вход,
+возникающие при параллельном запуске React-эффектов, объединяются в один запрос,
+чтобы соединение не отправляло серверу несколько команд `room:join`.
 
 ### apps/server — авторитетный сервер (Node.js + TypeScript + ws)
 
@@ -116,15 +122,21 @@ apps/server/
 |---------------|-------------------------------------------------|
 | `Button`      | Кнопка с вариантами `primary` / `secondary`     |
 | `ScoreBoard`  | Таблица лидеров (сортировка по очкам)           |
+| `GameBoard`   | SVG-поле с настраиваемыми размером сетки, змеями и едой |
+| `Snake`       | Отрисовка сегментов одной змейки по props       |
 
 ### apps/client
 | Компонент       | Назначение                                   |
 |-----------------|----------------------------------------------|
-| `GameCanvas`    | Игровое поле (canvas)                        |
 | `HomePage`      | Главная страница                             |
 | `LobbyPage`     | Лобби ожидания игроков                       |
 | `GamePage`      | Страница игры                                |
 | `NotFoundPage`  | Страница 404                                 |
+
+`GamePage` формирует типизированные props состояния матча и передаёт их в `GameBoard`.
+Библиотека отделяет отрисовку сетки, еды и змей от сетевого состояния приложения;
+`GameBoard` принимает `gridSize`, `snakes`, `food`, `width` и `height`, а `Snake`
+получает сегменты, размер клетки, цвет и признак активности.
 
 ### apps/server
 | Компонент     | Назначение                                                        |
@@ -159,9 +171,11 @@ apps/server/
 Основное приложение импортирует компоненты из `@snake/shared-ui`:
 
 ```tsx
-import { Button, ScoreBoard } from '@snake/shared-ui'
-Button используется на HomePage, LobbyPage, NotFoundPage.
+import { Button, GameBoard, ScoreBoard } from '@snake/shared-ui'
+```
 
-ScoreBoard используется на GamePage.
+`Button` используется на HomePage, LobbyPage и NotFoundPage; `ScoreBoard` и
+`GameBoard` — на GamePage. Игровое поле входит в переиспользуемую UI-библиотеку:
+приложение передаёт ей состояние, но не содержит реализацию рисования.
 Связь пакетов обеспечена через npm workspaces (поле workspaces в корневом package.json).
 

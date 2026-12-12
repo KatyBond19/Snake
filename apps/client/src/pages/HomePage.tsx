@@ -14,11 +14,11 @@ export function HomePage(): ReactElement {
         <div className="eyebrow">MULTIPLAYER ARCADE</div>
         <h1>Snake<span>Match</span></h1>
         <p className="home-description">
-          Соберите друзей за одной сеткой и выясните, кто останется на поле последним.
+          Играйте в одиночку или соберите друзей за одной сеткой и выясните, кто останется на поле последним.
         </p>
         <div className="feature-row">
           <div>
-            <strong>2–8</strong>
+            <strong>1–8</strong>
             <span>игроков</span>
           </div>
           <div>

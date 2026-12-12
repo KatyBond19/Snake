@@ -7,6 +7,8 @@ let socket: WebSocket | null = null
 let playerId: string | null = null
 let roomId: string | null = null
 let joinRequested = false
+let joinInProgress: Promise<WebSocket> | null = null
+let pendingRoomId: string | undefined
 let intentionalClose = false
 const listeners = new Set<MessageListener>()
 
@@ -43,7 +45,8 @@ export function openGameSocket(): Promise<WebSocket> {
   }
 
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-  const url = `${protocol}//${window.location.hostname}:3000/ws`
+  const url = import.meta.env.VITE_GAME_SERVER_URL
+    || `${protocol}//${window.location.hostname}:3000/ws`
   socket = new WebSocket(url)
 
   socket.addEventListener('message', event => {
@@ -99,25 +102,44 @@ export function sendClientMessage(socket: WebSocket, message: ClientMessage): vo
 }
 
 export async function joinRoom(playerName: string, requestedRoomId?: string): Promise<WebSocket> {
-  if (joinRequested && (!requestedRoomId || roomId === requestedRoomId)) {
-    if (socket?.readyState === WebSocket.OPEN) {
-      return socket
+  if (joinInProgress) {
+    if (pendingRoomId === requestedRoomId) {
+      return joinInProgress
     }
+
+    await joinInProgress
   }
 
-  if (joinRequested && requestedRoomId && roomId !== requestedRoomId) {
+  if (joinRequested && (!requestedRoomId || roomId === requestedRoomId)) {
+    return openGameSocket()
+  }
+
+  if (joinRequested) {
     await closeGameSocket()
   }
 
-  const connection = await openGameSocket()
-  joinRequested = true
-  sendClientMessage(connection, {
-    type: 'room:join',
-    playerName,
-    ...(requestedRoomId ? { roomId: requestedRoomId } : {})
-  })
+  const pendingJoin = (async () => {
+    const connection = await openGameSocket()
+    joinRequested = true
+    sendClientMessage(connection, {
+      type: 'room:join',
+      playerName,
+      ...(requestedRoomId ? { roomId: requestedRoomId } : {})
+    })
 
-  return connection
+    return connection
+  })()
+  joinInProgress = pendingJoin
+  pendingRoomId = requestedRoomId
+
+  try {
+    return await pendingJoin
+  } finally {
+    if (joinInProgress === pendingJoin) {
+      joinInProgress = null
+      pendingRoomId = undefined
+    }
+  }
 }
 
 export function closeGameSocket(): Promise<void> {

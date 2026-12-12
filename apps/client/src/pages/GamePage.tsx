@@ -1,11 +1,10 @@
 import type { GameState, RoomState, ServerMessage } from '@snake/shared-types'
-import { ScoreBoard } from '@snake/shared-ui'
-import type { PlayerScore } from '@snake/shared-ui'
+import { GameBoard, ScoreBoard } from '@snake/shared-ui'
+import type { PlayerScore, SnakeView } from '@snake/shared-ui'
 import type { ReactElement } from 'react'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
-import { GameCanvas } from '../components/GameCanvas'
 import {
   getPlayerId,
   joinRoom,
@@ -79,6 +78,10 @@ export function GamePage(): ReactElement {
       score: snake.score
     }
   }) ?? []
+  const snakes: SnakeView[] = game?.snakes.map(snake => ({
+    segments: snake.segments,
+    alive: snake.alive
+  })) ?? []
 
   return (
     <main className="page-shell game-page">
@@ -91,7 +94,13 @@ export function GamePage(): ReactElement {
       <section className="game-layout">
         <div className="panel game-board-panel">
           {error && <p className="error-message" role="alert">{error}</p>}
-          <GameCanvas width={400} height={400} game={game} />
+          <GameBoard
+            food={game?.food ?? null}
+            gridSize={20}
+            height={400}
+            snakes={snakes}
+            width={400}
+          />
         </div>
 
         <aside className="panel game-sidebar">

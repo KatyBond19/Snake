@@ -3,15 +3,34 @@ import { describe, expect, it } from 'vitest'
 import { GameRoom } from './GameRoom.ts'
 
 describe('GameRoom', () => {
-  it('requires two players and enforces the room capacity', () => {
+  it('allows starting with one player and enforces the room capacity', () => {
     const room = new GameRoom('room-1')
-    expect(room.start()).toBe('At least 2 players are required to start')
+    room.addPlayer({ id: 'player-1', name: 'One' })
+    expect(room.start()).toBeNull()
+    expect(room.getGameState()?.snakes).toHaveLength(1)
 
+    const fullRoom = new GameRoom('room-2')
     for (let index = 0; index < 8; index += 1) {
-      expect(room.addPlayer({ id: `player-${index}`, name: `Player ${index}` })).toBeNull()
+      expect(fullRoom.addPlayer({ id: `player-${index}`, name: `Player ${index}` })).toBeNull()
     }
 
-    expect(room.addPlayer({ id: 'player-9', name: 'Player 9' })).toBe('This room is full')
+    expect(fullRoom.addPlayer({ id: 'player-9', name: 'Player 9' })).toBe('This room is full')
+  })
+
+  it('keeps a solo game running until its snake dies', () => {
+    const room = new GameRoom('room-1', () => 0)
+    room.addPlayer({ id: 'player-1', name: 'One' })
+
+    expect(room.start()).toBeNull()
+    expect(room.tick()?.status).toBe('playing')
+
+    let game = room.getGameState()
+    while (game?.status === 'playing') {
+      game = room.tick()
+    }
+
+    expect(game?.status).toBe('finished')
+    expect(game?.snakes[0].alive).toBe(false)
   })
 
   it('moves snakes, accepts safe turns, and rejects reversing into itself', () => {
