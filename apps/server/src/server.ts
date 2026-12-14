@@ -115,7 +115,7 @@ export function createGameServer(roomManager = new RoomManager()) {
     })
   })
 
-  const tickTimer = setInterval(() => roomManager.tick(), 150)
+  const tickTimer = setInterval(() => roomManager.tick(), 250)
   tickTimer.unref()
   httpServer.on('close', () => clearInterval(tickTimer))
 
